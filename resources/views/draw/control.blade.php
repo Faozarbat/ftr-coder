@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d3b2c">
@@ -16,8 +16,9 @@
 :root{--pine:#0d3b2c;--pine-2:#176247;--berry:#b0202b;--berry-2:#8a1520;--gold:#e3b04b;--snow:#f3f7f5;--ink:#17261f;--muted:#62736a;--line:#dbe6e0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
-.top{background:var(--pine);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.top{background:var(--pine);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .top h1{margin:0;font-size:19px}
+.top > div{margin-left:auto}
 .top form{margin:0}
 .top button{background:none;border:0;color:#ffe9b0;font:600 15px system-ui;cursor:pointer;padding:10px 8px}
 .top #fs{border:1px solid #ffe9b066;border-radius:10px;padding:8px 12px}
@@ -57,6 +58,58 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
 .filter button.on{background:var(--pine);border-color:var(--pine);color:#fff}
 .sub{margin:-2px 0 8px;color:var(--muted);font-size:14px}
 .none{color:var(--muted)}
+
+/* ---------- Tampilan HP ---------- */
+.gobar{margin-bottom:14px}
+.barinfo{display:none}
+.msg:empty{display:none}
+.msg{min-height:0}
+@media (max-width:700px){
+  body{font-size:16px}
+  .top h1{font-size:17px}
+  .top button{padding:11px 8px}
+  .wrap{padding:12px 10px calc(150px + env(safe-area-inset-bottom))}
+  .seg button{padding:14px 6px;font-size:17px;min-height:56px}
+  .info{gap:8px;margin:10px 0}
+  .info div{padding:8px 12px}
+  .info b{font-size:24px}
+  .card{padding:12px;border-radius:12px;margin-bottom:12px}
+  .card h2{font-size:17px}
+
+  /* PLAY / STOP selalu terlihat di bawah layar */
+  .gobar{margin:0;position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column-reverse;gap:6px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+  .go{min-height:78px;border-radius:16px;font-size:36px;box-shadow:0 5px 0 #0d3b2c}
+  .go.stop{box-shadow:0 5px 0 var(--berry-2)}
+  .go:disabled{box-shadow:0 5px 0 #7d9086}
+  .go:active{transform:translateY(3px);box-shadow:0 2px 0 #0d3b2c}
+  .barinfo{display:block;text-align:center;font-size:14px;font-weight:700;color:var(--pine-2)}
+  .msg{margin:0;text-align:center;font-size:15px}
+
+  /* Baris nomor: nomor di atas, tombol besar di bawahnya */
+  .row{flex-wrap:wrap;gap:8px;padding:12px 6px}
+  .row b{font-size:30px}
+  .acts{width:100%;flex-wrap:nowrap;justify-content:stretch;gap:10px}
+  .acts .mini{flex:1;min-height:52px;font-size:16px}
+  .acts .tag{margin-right:auto}
+  .filter button{min-height:46px}
+}
+/* HP posisi landscape (layar pendek): bilah bawah jadi satu baris */
+@media (max-width:900px) and (max-height:500px){
+  .top{padding:6px 14px;padding-top:calc(6px + env(safe-area-inset-top))}
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .seg button{min-height:46px;padding:8px 6px;font-size:16px}
+  .gobar{flex-direction:row-reverse;align-items:center;gap:14px;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+  .go{flex:0 0 42%;min-height:58px;font-size:30px;border-radius:14px}
+  .barinfo{flex:1;text-align:left}
+  .msg{flex:1;text-align:left}
+}
+@media (max-width:380px){
+  .top h1{font-size:16px}
+  .top #fs{padding:8px 9px;font-size:14px}
+  .go{font-size:32px}
+  .row b{font-size:27px}
+}
 </style>
 </head>
 <body
@@ -87,8 +140,11 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
     <div><small>Nomor tiap putaran</small><b id="per">-</b></div>
   </div>
 
-  <button id="go" class="go" type="button" disabled>...</button>
-  <p id="msg" class="msg" role="status"></p>
+  <div class="gobar">
+    <button id="go" class="go" type="button" disabled>...</button>
+    <div id="barInfo" class="barinfo"></div>
+    <p id="msg" class="msg" role="status"></p>
+  </div>
 
   <div class="card"><h2>Hasil putaran terakhir</h2><div id="last"><span class="none">Belum ada.</span></div></div>
   <div class="card">
@@ -175,6 +231,7 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
       b.disabled = busy || st.phase === 'rolling';
     });
     $('left').textContent = st.remaining; $('of').textContent = 'dari ' + st.total; $('per').textContent = st.per_click;
+    $('barInfo').textContent = st.session_name + ': sisa ' + st.remaining + ' dari ' + st.total + ', ' + st.per_click + ' nomor per putaran';
 
     const rolling = st.phase === 'rolling';
     const locked = Date.now() < lockUntil;

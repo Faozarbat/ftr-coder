@@ -86,12 +86,12 @@
   <div class="card">
     <h2>Pengambilan hadiah</h2>
     <div style="overflow-x:auto">
-    <table>
+    <table class="stack sum">
       <thead><tr><th>Sesi</th><th>Menang</th><th>Sudah diambil</th><th>Belum diambil</th><th>Batal</th></tr></thead>
       <tbody>
         @foreach(['utama' => 'Sesi Utama', 'biasa' => 'Sesi Biasa'] as $k => $label)
           @php($x = $stat($k))
-          <tr><td>{{ $label }}</td><td>{{ $x['menang'] }}</td><td>{{ $x['diambil'] }}</td><td><b>{{ $x['belum'] }}</b></td><td>{{ $x['batal'] }}</td></tr>
+          <tr><td data-label="Sesi"><b>{{ $label }}</b></td><td data-label="Menang">{{ $x['menang'] }}</td><td data-label="Sudah diambil">{{ $x['diambil'] }}</td><td data-label="Belum diambil"><b>{{ $x['belum'] }}</b></td><td data-label="Batal">{{ $x['batal'] }}</td></tr>
         @endforeach
       </tbody>
     </table>
@@ -116,18 +116,18 @@
         <button class="btn ghost sm" type="button" data-f="void">Batal</button>
       </div>
       <div style="overflow-x:auto">
-      <table>
+      <table class="stack hist">
         <thead><tr><th>Waktu keluar</th><th>Sesi</th><th>Putaran</th><th>Nomor</th><th>Status</th><th>Waktu diambil</th></tr></thead>
         <tbody>
         @foreach($winners as $w)
           @php($st = $w->status === 'void' ? 'void' : ($w->claimed_at ? 'claimed' : 'open'))
           <tr data-status="{{ $st }}" data-session="{{ $w->session }}" data-num="{{ str_pad((string) $w->number, $digits, '0', STR_PAD_LEFT) }}">
-            <td>{{ $w->created_at->copy()->timezone('Asia/Jakarta')->format('d/m H:i:s') }}</td>
-            <td>{{ $w->session === 'utama' ? 'Utama' : 'Biasa' }}</td>
-            <td>{{ $w->round }}</td>
-            <td class="num">{{ str_pad((string) $w->number, $digits, '0', STR_PAD_LEFT) }}</td>
-            <td><span class="tag {{ $st === 'void' ? 'void' : '' }}">{{ ['void' => 'Batal', 'claimed' => 'Sudah diambil', 'open' => 'Belum diambil'][$st] }}</span></td>
-            <td>{{ $w->claimed_at ? $w->claimed_at->copy()->timezone('Asia/Jakarta')->format('d/m H:i:s') : '-' }}</td>
+            <td class="meta" data-label="Waktu keluar">{{ $w->created_at->copy()->timezone('Asia/Jakarta')->format('d/m H:i:s') }}</td>
+            <td class="meta" data-label="Sesi">{{ $w->session === 'utama' ? 'Utama' : 'Biasa' }}</td>
+            <td class="meta" data-label="Putaran">{{ $w->round }}</td>
+            <td class="num" data-label="Nomor">{{ str_pad((string) $w->number, $digits, '0', STR_PAD_LEFT) }}</td>
+            <td class="st" data-label="Status"><span class="tag {{ $st === 'void' ? 'void' : '' }}">{{ ['void' => 'Batal', 'claimed' => 'Sudah diambil', 'open' => 'Belum diambil'][$st] }}</span></td>
+            <td class="meta" data-label="Waktu diambil">{{ $w->claimed_at ? $w->claimed_at->copy()->timezone('Asia/Jakarta')->format('d/m H:i:s') : '-' }}</td>
           </tr>
         @endforeach
         </tbody>
