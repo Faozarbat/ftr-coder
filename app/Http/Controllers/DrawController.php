@@ -25,6 +25,44 @@ class DrawController extends Controller
             ->header('Cache-Control', 'no-store, max-age=0');
     }
 
+    /* ---------------- PWA (supaya halaman kontrol bisa dipasang & dibuka layar penuh) ---------------- */
+
+    public function manifest()
+    {
+        $icon = fn (int $n, string $purpose) => [
+            'src' => asset("draw-pwa/icon-{$n}.png"), 'sizes' => "{$n}x{$n}", 'type' => 'image/png', 'purpose' => $purpose,
+        ];
+
+        return response()->json([
+            'name'             => 'Kontrol Lucky Draw',
+            'short_name'       => 'Lucky Draw',
+            'start_url'        => route('draw.control', [], false),
+            'scope'            => '/gereja/draw/',
+            'display'          => 'fullscreen',
+            'display_override' => ['fullscreen', 'standalone'],
+            'orientation'      => 'any',
+            'background_color' => '#0d3b2c',
+            'theme_color'      => '#0d3b2c',
+            'icons'            => [$icon(192, 'any'), $icon(512, 'any'), $icon(512, 'maskable')],
+        ])->header('Content-Type', 'application/manifest+json');
+    }
+
+    /** Service worker minimal: hanya agar bisa dipasang. Sengaja TIDAK menyimpan cache (data undian harus selalu langsung dari server). */
+    public function serviceWorker()
+    {
+        $js = <<<'JS'
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', () => {});
+JS;
+
+        return response($js, 200, [
+            'Content-Type'           => 'application/javascript',
+            'Cache-Control'          => 'no-cache',
+            'Service-Worker-Allowed' => '/gereja/draw/',
+        ]);
+    }
+
     /* ---------------- Login (kontrol + admin) ---------------- */
 
     public function loginForm(Request $r)

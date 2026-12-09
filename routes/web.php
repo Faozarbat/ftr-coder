@@ -112,6 +112,8 @@ Route::prefix('gereja/draw')->name('draw.')->controller(DrawController::class)->
     // Layar (tanpa tombol) dan data status
     Route::get('/', 'display')->name('display');
     Route::get('/state', 'state')->name('state');
+    Route::get('/manifest.webmanifest', 'manifest')->name('manifest');
+    Route::get('/sw.js', 'serviceWorker')->name('sw');
 
     // Login
     Route::get('/masuk', 'loginForm')->name('login');

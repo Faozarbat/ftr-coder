@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d3b2c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lucky Draw">
+<link rel="manifest" href="{{ route('draw.manifest') }}">
+<link rel="apple-touch-icon" href="{{ asset('draw-pwa/icon-180.png') }}">
 <title>Kontrol Lucky Draw</title>
 <style>
 :root{--pine:#0d3b2c;--pine-2:#176247;--berry:#b0202b;--berry-2:#8a1520;--gold:#e3b04b;--snow:#f3f7f5;--ink:#17261f;--muted:#62736a;--line:#dbe6e0}
@@ -13,7 +19,8 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
 .top{background:var(--pine);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
 .top h1{margin:0;font-size:19px}
 .top form{margin:0}
-.top button{background:none;border:0;color:#ffe9b0;font:600 15px system-ui;cursor:pointer;padding:8px}
+.top button{background:none;border:0;color:#ffe9b0;font:600 15px system-ui;cursor:pointer;padding:10px 8px}
+.top #fs{border:1px solid #ffe9b066;border-radius:10px;padding:8px 12px}
 .wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg button{padding:16px 10px;border-radius:14px;border:3px solid var(--line);background:#fff;font:800 19px system-ui;color:var(--ink);cursor:pointer}
@@ -63,7 +70,10 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
 
 <div class="top">
   <h1>Kontrol Lucky Draw</h1>
-  <form method="post" action="{{ route('draw.logout') }}">@csrf<button type="submit">Keluar</button></form>
+  <div style="display:flex;align-items:center;gap:6px">
+    <button id="fs" type="button" hidden>Layar penuh</button>
+    <form method="post" action="{{ route('draw.logout') }}">@csrf<button type="submit">Keluar</button></form>
+  </div>
 </div>
 
 <div class="wrap">
@@ -210,6 +220,28 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
     setTimeout(poll, 1500);
   }
   poll();
+
+  /* ---------- Layar penuh ---------- */
+  const fsBtn = $('fs'), root = document.documentElement;
+  const reqFs = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+  const inFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const mm = q => !!(window.matchMedia && matchMedia(q).matches);
+  const installed = mm('(display-mode: fullscreen)') || mm('(display-mode: standalone)') || navigator.standalone === true;
+  if (reqFs && !installed) {                       // sudah dipasang sebagai aplikasi / tidak didukung: tombol disembunyikan
+    fsBtn.hidden = false;
+    fsBtn.addEventListener('click', () => {
+      if (inFs()) { exitFs.call(document); return; }
+      const p = reqFs.call(root); if (p && p.catch) p.catch(() => {});
+    });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev =>
+      document.addEventListener(ev, () => { fsBtn.textContent = inFs() ? 'Keluar layar penuh' : 'Layar penuh'; }));
+  }
+
+  /* ---------- Service worker (agar bisa dipasang ke layar utama) ---------- */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('{{ route('draw.sw', [], false) }}', { scope: '/gereja/draw/' }).catch(() => {});
+  }
 })();
 </script>
 </body>
