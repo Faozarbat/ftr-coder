@@ -17,6 +17,11 @@ use App\Http\Controllers\Demo\CompanyProfileController;
 use App\Http\Controllers\Admin\KlienController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\KwitansiController;
+use App\Http\Controllers\QrNatalController;
+use App\Http\Middleware\EnsureQrNatalAdmin;
+use App\Http\Controllers\DrawController;
+use App\Http\Middleware\EnsureDrawAuth;
+
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/tentang-kami', [PageController::class, 'tentangKami'])->name('tentang-kami');
@@ -80,3 +85,54 @@ Route::middleware('demo.session:company-profile')->prefix('demo/company-profile/
 Route::get('/demo/{demoType}', [DemoController::class, 'showTokenForm'])->name('demo.token-form');
 Route::post('/demo/{demoType}/verify', [DemoController::class, 'verify'])->name('demo.verify');
 Route::get('/demo/{demoType}/session', [DemoController::class, 'sessionActive'])->name('demo.session');
+
+Route::prefix('gereja/qrnatal')->name('qrnatal.')->controller(QrNatalController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('/upload', 'upload')->name('upload');
+    Route::post('/nama', 'setName')->name('name');
+    Route::post('/upload', 'store')->name('store');
+    Route::post('/reset', 'reset')->name('reset');
+    Route::get('/galeri', 'gallery')->name('gallery');
+    Route::get('/file/{upload}/unduh', 'download')->name('download');
+    Route::delete('/file/{upload}', 'destroy')->name('destroy');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', 'admin')->name('index');
+        Route::post('/login', 'adminLogin')->middleware('throttle:6,1')->name('login');
+
+        Route::middleware(EnsureQrNatalAdmin::class)->group(function () {
+            Route::post('/logout', 'adminLogout')->name('logout');
+            Route::post('/hapus', 'adminDelete')->name('delete');
+            Route::get('/zip', 'adminZip')->name('zip');
+        });
+    });
+});
+
+Route::prefix('gereja/draw')->name('draw.')->controller(DrawController::class)->group(function () {
+    // Layar (tanpa tombol) dan data status
+    Route::get('/', 'display')->name('display');
+    Route::get('/state', 'state')->name('state');
+
+    // Login
+    Route::get('/masuk', 'loginForm')->name('login');
+    Route::post('/masuk', 'login')->middleware('throttle:6,1')->name('login.post');
+
+    Route::middleware(EnsureDrawAuth::class)->group(function () {
+        Route::post('/keluar', 'logout')->name('logout');
+
+        // Tablet
+        Route::get('/kontrol', 'control')->name('control');
+        Route::post('/kontrol/sesi', 'setSession')->name('session');
+        Route::post('/kontrol/play', 'play')->name('play');
+        Route::post('/kontrol/stop', 'stop')->name('stop');
+        Route::post('/kontrol/tidak-hadir/{winner}', 'void')->name('void');
+
+        // Admin
+        Route::get('/admin', 'admin')->name('admin');
+        Route::post('/admin/pengaturan', 'saveSettings')->name('settings');
+        Route::post('/admin/reset', 'reset')->name('reset');
+        Route::post('/admin/batal-putar', 'cancelRoll')->name('cancel');
+        Route::post('/kontrol/diambil/{winner}', 'claim')->name('claim');
+        Route::post('/kontrol/urungkan/{winner}', 'unclaim')->name('unclaim');
+    });
+});

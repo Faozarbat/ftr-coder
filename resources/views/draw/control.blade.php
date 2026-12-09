@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="robots" content="noindex, nofollow">
+<title>Kontrol Lucky Draw</title>
+<style>
+:root{--pine:#0d3b2c;--pine-2:#176247;--berry:#b0202b;--berry-2:#8a1520;--gold:#e3b04b;--snow:#f3f7f5;--ink:#17261f;--muted:#62736a;--line:#dbe6e0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
+.top{background:var(--pine);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:19px}
+.top form{margin:0}
+.top button{background:none;border:0;color:#ffe9b0;font:600 15px system-ui;cursor:pointer;padding:8px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{padding:16px 10px;border-radius:14px;border:3px solid var(--line);background:#fff;font:800 19px system-ui;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--pine-2);border-color:var(--pine-2);color:#fff}
+.seg button[data-s=utama].on{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.seg button:disabled{opacity:.55}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.info div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.info small{display:block;color:var(--muted);font-size:13px}
+.info b{font:800 28px/1.1 system-ui}
+.go{display:block;width:100%;min-height:26vh;border:0;border-radius:22px;font:900 clamp(40px,9vw,72px)/1 system-ui;color:#fff;background:var(--pine-2);cursor:pointer;box-shadow:0 8px 0 #0d3b2c}
+.go:active{transform:translateY(5px);box-shadow:0 3px 0 #0d3b2c}
+.go.stop{background:var(--berry);box-shadow:0 8px 0 var(--berry-2)}
+.go:disabled{background:#9fb1a8;box-shadow:0 8px 0 #7d9086;cursor:not-allowed}
+.msg{min-height:26px;margin:12px 2px;font-weight:600;color:var(--berry)}
+.msg.ok{color:var(--pine-2)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.card h2{margin:0 0 8px;font-size:18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:10px}
+.row:last-child{border-bottom:0}
+.row b{font:900 26px/1 "Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;letter-spacing:.03em}
+.row.claimed{background:#eaf6ee}
+.row.void b{text-decoration:line-through;color:#9aa8a0}
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
+.tag.done{background:var(--pine-2);color:#fff}
+.tag.cancel{background:#fdeaea;color:var(--berry)}
+.mini{min-height:44px;border-radius:10px;padding:0 14px;font:800 15px system-ui;cursor:pointer;border:2px solid var(--line);background:#fff}
+.mini.take{background:var(--pine-2);border-color:var(--pine-2);color:#fff}
+.mini.cancel{color:var(--berry)}
+.mini.undo{color:var(--muted);font-weight:700}
+.filter{display:flex;gap:8px;margin:2px 0 8px}
+.filter button{flex:1;min-height:42px;border-radius:10px;border:2px solid var(--line);background:#fff;font:700 14px system-ui;cursor:pointer}
+.filter button.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.sub{margin:-2px 0 8px;color:var(--muted);font-size:14px}
+.none{color:var(--muted)}
+</style>
+</head>
+<body
+  data-state="{{ route('draw.state') }}"
+  data-play="{{ route('draw.play') }}"
+  data-stop="{{ route('draw.stop') }}"
+  data-session="{{ route('draw.session') }}"
+  data-void="{{ url('gereja/draw/kontrol/tidak-hadir') }}"
+  data-claim="{{ url('gereja/draw/kontrol/diambil') }}"
+  data-unclaim="{{ url('gereja/draw/kontrol/urungkan') }}">
+
+<div class="top">
+  <h1>Kontrol Lucky Draw</h1>
+  <form method="post" action="{{ route('draw.logout') }}">@csrf<button type="submit">Keluar</button></form>
+</div>
+
+<div class="wrap">
+  <div class="seg" id="seg">
+    <button type="button" data-s="biasa">Sesi Biasa</button>
+    <button type="button" data-s="utama">Sesi Utama</button>
+  </div>
+
+  <div class="info">
+    <div><small>Sisa hadiah</small><b id="left">-</b> <span id="of" class="none"></span></div>
+    <div><small>Nomor tiap putaran</small><b id="per">-</b></div>
+  </div>
+
+  <button id="go" class="go" type="button" disabled>...</button>
+  <p id="msg" class="msg" role="status"></p>
+
+  <div class="card"><h2>Hasil putaran terakhir</h2><div id="last"><span class="none">Belum ada.</span></div></div>
+  <div class="card">
+    <h2 id="listTitle">Pemenang sesi ini</h2>
+    <p class="sub" id="listSub"></p>
+    <div class="filter" id="filter">
+      <button type="button" data-f="all" class="on">Semua</button>
+      <button type="button" data-f="open">Belum diambil</button>
+      <button type="button" data-f="claimed">Sudah diambil</button>
+    </div>
+    <div id="list"><span class="none">Belum ada.</span></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const B = document.body.dataset;
+  const csrf = document.querySelector('meta[name=csrf-token]').content;
+  const $ = id => document.getElementById(id);
+  const go = $('go'), msg = $('msg');
+  let st = null, busy = false, lockUntil = 0, unlockTimer = null, filter = 'all';
+
+  function say(t, ok) { msg.textContent = t || ''; msg.className = 'msg' + (ok ? ' ok' : ''); }
+
+  async function post(url, body) {
+    busy = true; render();
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (r.status === 401) { location.reload(); return null; }
+      if (r.status === 419) { say('Halaman kedaluwarsa. Muat ulang halaman ini.'); return null; }
+      if (j.state) st = j.state;
+      if (!r.ok || j.ok === false) say(j.message || 'Gagal (kode ' + r.status + ').'); else say('');
+      return j;
+    } catch (e) { say('Koneksi terputus. Coba lagi.'); return null; }
+    finally { busy = false; render(); }
+  }
+
+  async function act(url, id, okMsg) {
+    const j = await post(url + '/' + id);
+    if (j && j.ok) say(okMsg, true);
+  }
+
+  /* x = {n, id, void, claimed}. Tiga keadaan: belum diambil, sudah diambil, batal. */
+  function row(x) {
+    const d = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = x.n;
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const btn = (text, cls, fn) => {
+      const m = document.createElement('button'); m.type = 'button'; m.className = 'mini ' + cls; m.textContent = text;
+      m.disabled = busy; m.onclick = fn; acts.appendChild(m);
+    };
+    const tag = (text, cls) => { const t = document.createElement('span'); t.className = 'tag ' + cls; t.textContent = text; acts.appendChild(t); };
+
+    if (x.void) {
+      d.className = 'row void'; tag('Batal', 'cancel');
+    } else if (x.claimed) {
+      d.className = 'row claimed'; tag('Sudah diambil', 'done');
+      btn('Urungkan', 'undo', () => {
+        if (!confirm('Urungkan penanda "Sudah diambil" untuk nomor ' + x.n + '?')) return;
+        act(B.unclaim, x.id, 'Nomor ' + x.n + ' kembali ke "belum diambil".');
+      });
+    } else {
+      d.className = 'row';
+      btn('Sudah diambil', 'take', () => act(B.claim, x.id, 'Nomor ' + x.n + ' ditandai sudah diambil.'));
+      btn('Batal', 'cancel', () => {
+        if (!confirm('Batalkan nomor ' + x.n + '?\nNomor ini dicoret dan tidak akan keluar lagi. Hadiahnya bisa diundi ulang.')) return;
+        act(B.void, x.id, 'Nomor ' + x.n + ' dibatalkan. Hadiah kembali ke undian.');
+      });
+    }
+    d.append(b, acts);
+    return d;
+  }
+
+  function render() {
+    if (!st) return;
+    document.querySelectorAll('#seg button').forEach(b => {
+      b.classList.toggle('on', b.dataset.s === st.session);
+      b.disabled = busy || st.phase === 'rolling';
+    });
+    $('left').textContent = st.remaining; $('of').textContent = 'dari ' + st.total; $('per').textContent = st.per_click;
+
+    const rolling = st.phase === 'rolling';
+    const locked = Date.now() < lockUntil;
+    if (rolling) { go.textContent = 'STOP'; go.className = 'go stop'; go.disabled = busy || locked; }
+    else if (st.remaining <= 0) { go.textContent = 'Hadiah habis'; go.className = 'go'; go.disabled = true; }
+    else if (st.pool_left <= 0) { go.textContent = 'Nomor habis'; go.className = 'go'; go.disabled = true; }
+    else { go.textContent = 'PLAY'; go.className = 'go'; go.disabled = busy; }
+
+    const last = $('last'); last.innerHTML = '';
+    if (st.last_round) st.last_round.numbers.forEach(x => last.appendChild(row(x)));
+    else last.innerHTML = '<span class="none">Belum ada.</span>';
+
+    const h = st.history[st.session];
+    $('listTitle').textContent = 'Pemenang ' + h.name + ' (' + h.won + ' dari ' + h.total + ')';
+    $('listSub').textContent = 'Sudah diambil ' + h.claimed + ', belum diambil ' + (h.won - h.claimed) + '.';
+    document.querySelectorAll('#filter button').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+    const list = $('list'); list.innerHTML = '';
+    const shown = h.numbers.filter(x => filter === 'all' || (filter === 'claimed' ? x.claimed : !x.claimed));
+    if (shown.length) shown.forEach(x => list.appendChild(row({ n: x.n, id: x.id, void: false, claimed: x.claimed })));
+    else list.innerHTML = '<span class="none">' + (h.numbers.length ? 'Tidak ada nomor di filter ini.' : 'Belum ada.') + '</span>';
+  }
+
+  go.addEventListener('click', async () => {
+    if (!st || busy) return;
+    if (st.phase === 'rolling') { await post(B.stop); return; }
+    const j = await post(B.play);
+    if (j && j.ok) {
+      lockUntil = Date.now() + 1500;                 // cegah STOP tidak sengaja
+      clearTimeout(unlockTimer); unlockTimer = setTimeout(render, 1550);
+      render();
+    }
+  });
+  document.querySelectorAll('#filter button').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
+  document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', async () => {
+    if (b.dataset.s === st.session) return;
+    await post(B.session, { session: b.dataset.s });
+  }));
+
+  async function poll() {
+    if (!busy) {
+      try { const r = await fetch(B.state + '?_=' + Date.now(), { cache: 'no-store' }); if (r.ok) { st = await r.json(); render(); } } catch (e) {}
+    }
+    setTimeout(poll, 1500);
+  }
+  poll();
+})();
+</script>
+</body>
+</html>
