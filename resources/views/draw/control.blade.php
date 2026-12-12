@@ -110,6 +110,33 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
   .go{font-size:32px}
   .row b{font-size:27px}
 }
+
+/* ---------- Tampilan TABLET landscape: 2 kolom (kontrol kiri, daftar pemenang kanan) ---------- */
+@media (min-width:901px) and (min-height:501px){
+  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-size:18px}
+  .top{padding:10px 24px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .top h1{font-size:22px}
+  .top button{font-size:16px}
+  .wrap{flex:1;min-height:0;max-width:none;width:100%;margin:0;
+    padding:18px 24px calc(18px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:minmax(360px,5fr) minmax(0,6fr);
+    grid-template-rows:auto auto auto minmax(0,1fr);column-gap:24px;row-gap:14px}
+  .seg,.info,.gobar{grid-column:1;margin:0}
+  .seg button{min-height:72px;font-size:22px}
+  .info div{padding:12px 16px}
+  .info b{font-size:36px}
+  .go{min-height:clamp(150px,26vh,260px);font-size:clamp(48px,7vw,80px)}
+  .msg{margin:10px 2px 0}
+  .card{margin:0;padding:16px 18px}
+  .card h2{font-size:20px}
+  .card.last{grid-column:1;overflow-y:auto;min-height:0}
+  .card.list{grid-column:2;grid-row:1 / -1;display:flex;flex-direction:column;min-height:0}
+  .card.list #list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .row{padding:12px 10px}
+  .row b{font-size:34px}
+  .mini{min-height:56px;padding:0 20px;font-size:17px}
+  .filter button{min-height:52px;font-size:16px}
+}
 </style>
 </head>
 <body
@@ -146,8 +173,8 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
     <p id="msg" class="msg" role="status"></p>
   </div>
 
-  <div class="card"><h2>Hasil putaran terakhir</h2><div id="last"><span class="none">Belum ada.</span></div></div>
-  <div class="card">
+  <div class="card last"><h2>Hasil putaran terakhir</h2><div id="last"><span class="none">Belum ada.</span></div></div>
+  <div class="card list">
     <h2 id="listTitle">Pemenang sesi ini</h2>
     <p class="sub" id="listSub"></p>
     <div class="filter" id="filter">
