@@ -111,31 +111,82 @@ body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 system-ui,-a
   .row b{font-size:27px}
 }
 
-/* ---------- Tampilan TABLET landscape: 2 kolom (kontrol kiri, daftar pemenang kanan) ---------- */
+/* ---------- Tampilan TABLET landscape: panel kontrol gelap, riwayat ringkas di kanan ---------- */
 @media (min-width:901px) and (min-height:501px){
-  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-size:18px}
-  .top{padding:10px 24px;padding-top:calc(10px + env(safe-area-inset-top))}
-  .top h1{font-size:22px}
-  .top button{font-size:16px}
-  .wrap{flex:1;min-height:0;max-width:none;width:100%;margin:0;
-    padding:18px 24px calc(18px + env(safe-area-inset-bottom));
-    display:grid;grid-template-columns:minmax(360px,5fr) minmax(0,6fr);
-    grid-template-rows:auto auto auto minmax(0,1fr);column-gap:24px;row-gap:14px}
+  :root{--ln:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);--tx:#f3f7f5;--mu:#9db8ab;--ok:#2aa377}
+  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-size:18px;color:var(--tx);
+    background:radial-gradient(900px 520px at 12% -5%,rgba(42,163,119,.38),transparent 60%),
+               radial-gradient(800px 500px at 100% 105%,rgba(176,32,43,.30),transparent 60%),#06231a}
+  .top{background:rgba(0,0,0,.28);border-bottom:1px solid var(--ln);padding:10px 26px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .top h1{font-size:21px;letter-spacing:.02em;display:flex;align-items:center;gap:12px}
+  .top h1::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(227,176,75,.25)}
+  .top button{font-size:15px;color:#ffe9b0}
+  .top #fs{border:1px solid var(--ln);background:var(--glass)}
+
+  .wrap{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:20px 26px calc(20px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:22px;row-gap:16px}
   .seg,.info,.gobar{grid-column:1;margin:0}
-  .seg button{min-height:72px;font-size:22px}
-  .info div{padding:12px 16px}
-  .info b{font-size:36px}
-  .go{min-height:clamp(150px,26vh,260px);font-size:clamp(48px,7vw,80px)}
-  .msg{margin:10px 2px 0}
-  .card{margin:0;padding:16px 18px}
-  .card h2{font-size:20px}
-  .card.last{grid-column:1;overflow-y:auto;min-height:0}
-  .card.list{grid-column:2;grid-row:1 / -1;display:flex;flex-direction:column;min-height:0}
+
+  /* Pilih sesi */
+  .seg{gap:12px}
+  .seg button{min-height:68px;font-size:21px;border:1px solid var(--ln);background:var(--glass);color:#cfe3d9;border-radius:16px}
+  .seg button.on{background:linear-gradient(180deg,#2aa377,#1b7a5a);border-color:#52c79a;color:#fff;box-shadow:0 6px 18px rgba(42,163,119,.35)}
+  .seg button[data-s=utama].on{background:linear-gradient(180deg,#f0c566,#d9a23a);border-color:#f6d98f;color:#3a2a00;box-shadow:0 6px 18px rgba(227,176,75,.35)}
+
+  /* Angka sisa hadiah */
+  .info{gap:12px}
+  .info div{background:var(--glass);border:1px solid var(--ln);border-radius:16px;padding:12px 18px}
+  .info small{color:var(--mu);font-size:14px}
+  .info b{font-size:44px;color:var(--gold)}
+  .info .none{color:var(--mu)}
+
+  /* PLAY / STOP: pusat perhatian */
+  .gobar{display:flex;flex-direction:column;min-height:0}
+  .go{flex:1;min-height:150px;font-size:clamp(56px,8vw,96px);letter-spacing:.06em;border-radius:30px;
+    background:linear-gradient(180deg,#34b384,#17775a);box-shadow:0 10px 0 #0b4a37,0 26px 44px rgba(0,0,0,.4);
+    text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .go:active{transform:translateY(7px);box-shadow:0 3px 0 #0b4a37,0 10px 20px rgba(0,0,0,.4)}
+  .go.stop{background:linear-gradient(180deg,#e0414d,#a8202b);box-shadow:0 10px 0 #6e1019,0 26px 44px rgba(0,0,0,.4);animation:pulse 1.2s ease-in-out infinite}
+  .go.stop:active{box-shadow:0 3px 0 #6e1019,0 10px 20px rgba(0,0,0,.4)}
+  .go:disabled{background:#24433a;color:#6f8d80;box-shadow:0 10px 0 #17302a;text-shadow:none;animation:none}
+  @keyframes pulse{50%{filter:brightness(1.12)}}
+  @media (prefers-reduced-motion:reduce){.go.stop{animation:none}}
+  .msg{margin:14px 2px 0;color:#ffb4ba;text-align:center}
+  .msg.ok{color:#8fe0b6}
+
+  /* Kartu */
+  .card{margin:0;padding:16px 18px;background:var(--glass);border:1px solid var(--ln);border-radius:18px;color:var(--tx)}
+  .card h2{font-size:16px;font-weight:700;color:var(--mu)}
+  .none{color:var(--mu)}
+
+  /* Hasil putaran terakhir: nomor besar */
+  .card.last{grid-column:1;max-height:34vh;overflow-y:auto;min-height:0;border-color:rgba(227,176,75,.35);background:rgba(227,176,75,.07)}
+  .card.last .row b{font-size:56px;color:var(--gold);letter-spacing:.06em}
+  .card.last .row{padding:6px 4px}
+
+  /* Riwayat: sempit, ringkas, scroll sendiri */
+  .card.list{grid-column:2;grid-row:1 / -1;display:flex;flex-direction:column;min-height:0;padding:14px}
+  .card.list h2{font-size:17px;color:var(--tx);margin-bottom:2px}
+  .card.list .sub{color:var(--mu);font-size:13px;margin:0 0 10px}
   .card.list #list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  .row{padding:12px 10px}
-  .row b{font-size:34px}
-  .mini{min-height:56px;padding:0 20px;font-size:17px}
-  .filter button{min-height:52px;font-size:16px}
+  .filter{gap:6px;margin:0 0 8px}
+  .filter button{min-height:42px;font-size:13px;border:1px solid var(--ln);background:transparent;color:#cfe3d9;border-radius:10px}
+  .filter button.on{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+  .card.list .row{padding:8px 6px;gap:8px}
+  .card.list .row b{font-size:24px}
+  .card.list .mini{min-height:44px;padding:0 11px;font-size:13px}
+
+  /* Baris & tombol umum (versi gelap) */
+  .row{border-bottom:1px solid rgba(255,255,255,.08)}
+  .row b{color:var(--tx)}
+  .row.claimed{background:rgba(42,163,119,.16)}
+  .row.void b{color:#6f8d80}
+  .tag.done{background:var(--ok);color:#fff}
+  .tag.cancel{background:rgba(176,32,43,.25);color:#ffb4ba}
+  .mini{background:var(--glass);border:1px solid var(--ln);color:#fff;min-height:52px;font-size:16px}
+  .mini.take{background:#1f8a5f;border-color:#2aa377;color:#fff}
+  .mini.cancel{color:#ff9aa2;background:transparent}
+  .mini.undo{color:var(--mu);background:transparent}
 }
 </style>
 </head>
