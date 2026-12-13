@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\KlienController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\KwitansiController;
 use App\Http\Controllers\QrNatalController;
+use App\Http\Controllers\QrNatalPicksController;
 use App\Http\Controllers\QrNatalAdminToolsController;
 use App\Http\Middleware\EnsureQrNatalAdmin;
 use App\Http\Controllers\DrawController;
@@ -94,6 +95,10 @@ Route::prefix('gereja/qrnatal')->name('qrnatal.')->controller(QrNatalController:
     Route::post('/upload', 'store')->name('store');
     Route::post('/reset', 'reset')->name('reset');
     Route::get('/galeri', 'gallery')->name('gallery');
+    Route::get('/pilihan', [QrNatalPicksController::class, 'page'])->name('picks');
+    Route::post('/pilihan/data', [QrNatalPicksController::class, 'data'])->name('picks.data');
+    Route::get('/pilihan/id', [QrNatalPicksController::class, 'ids'])->name('picks.ids');
+    Route::post('/pilihan/zip', [QrNatalPicksController::class, 'zip'])->middleware('throttle:40,1')->name('picks.zip');
     Route::get('/file/{upload}/unduh', 'download')->name('download');
     Route::delete('/file/{upload}', 'destroy')->name('destroy');
 
