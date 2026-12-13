@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\KlienController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\KwitansiController;
 use App\Http\Controllers\QrNatalController;
+use App\Http\Controllers\QrNatalAdminToolsController;
 use App\Http\Middleware\EnsureQrNatalAdmin;
 use App\Http\Controllers\DrawController;
 use App\Http\Middleware\EnsureDrawAuth;
@@ -104,6 +105,10 @@ Route::prefix('gereja/qrnatal')->name('qrnatal.')->controller(QrNatalController:
             Route::post('/logout', 'adminLogout')->name('logout');
             Route::post('/hapus', 'adminDelete')->name('delete');
             Route::get('/zip', 'adminZip')->name('zip');
+            Route::post('/upload', [QrNatalAdminToolsController::class, 'upload'])->name('upload');
+            Route::post('/pengaturan', [QrNatalAdminToolsController::class, 'saveSettings'])->name('settings');
+            Route::get('/hitung', [QrNatalAdminToolsController::class, 'count'])->name('count');
+            Route::post('/hapus-massal', [QrNatalAdminToolsController::class, 'purge'])->name('purge');
         });
     });
 });

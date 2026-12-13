@@ -17,6 +17,8 @@
     <div class="stat"><b>{{ number_format($summary['size'] / 1048576, 1) }} MB</b><span>Total ukuran</span></div>
   </div>
 
+  @include('qrnatal._admin-tools')
+
   <div class="tools">
     <form method="get" action="{{ route('qrnatal.admin.index') }}">
       <input type="search" name="q" value="{{ $search }}" placeholder="Cari berdasarkan nama pengunggah">

@@ -9,6 +9,6 @@
     <li>Kirim hanya foto dan video yang pantas dan berkaitan dengan acara. Panitia berhak menghapus yang tidak sesuai.</li>
     <li>Kamu bisa menghapus foto atau video milikmu sendiri dari perangkat yang sama.</li>
     <li>Siapa pun yang punya QR ini bisa melihat dan mengunduh isi galeri.</li>
-    <li>Semua foto dan video <b>dihapus otomatis {{ $c['retention_days'] }} hari</b> setelah diunggah. Unduh dulu yang ingin kamu simpan.</li>
+    <li>Semua foto dan video <b>dihapus otomatis {{ \App\Models\QrNatalSetting::retentionDays() }} hari</b> setelah diunggah. Unduh dulu yang ingin kamu simpan.</li>
   </ul>
 </div>

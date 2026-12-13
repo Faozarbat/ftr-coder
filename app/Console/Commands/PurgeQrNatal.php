@@ -7,24 +7,29 @@ use Illuminate\Console\Command;
 
 class PurgeQrNatal extends Command
 {
-    protected $signature = 'qrnatal:purge {--days= : Timpa masa simpan (hari)}';
-    protected $description = 'Hapus foto/video QR Natal yang sudah melewati masa simpan';
+    protected $signature = 'qrnatal:purge {--days= : Timpa: hapus semua file yang diunggah lebih dari N hari lalu}';
+    protected $description = 'Hapus foto/video QR Natal yang sudah melewati masa simpan masing-masing';
 
     public function handle(): int
     {
-        $days = (int) ($this->option('days') ?: config('qrnatal.retention_days'));
-        $cutoff = now()->subDays($days);
+        $days = $this->option('days');
+
+        $query = $days
+            ? QrNatalUpload::where('created_at', '<', now()->subDays((int) $days))
+            : QrNatalUpload::expired();
+
         $count = 0;
+        $query->chunkById(100, function ($items) use (&$count) {
+            foreach ($items as $u) {
+                $u->deleteWithFiles();
+                $count++;
+            }
+        });
 
-        QrNatalUpload::where('created_at', '<', $cutoff)
-            ->chunkById(100, function ($items) use (&$count) {
-                foreach ($items as $u) {
-                    $u->deleteWithFiles();
-                    $count++;
-                }
-            });
+        $this->info($days
+            ? "{$count} file dihapus (lebih dari {$days} hari)."
+            : "{$count} file dihapus (melewati masa simpan).");
 
-        $this->info("{$count} file dihapus (lebih dari {$days} hari).");
         return self::SUCCESS;
     }
 }

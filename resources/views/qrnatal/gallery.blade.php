@@ -56,7 +56,7 @@
     </div>
   @endif
 
-  <p class="muted small" style="margin:10px 0 0">Foto dan video dihapus otomatis {{ config('qrnatal.retention_days') }} hari setelah diunggah. Ketuk untuk memperbesar dan mengunduh.</p>
+  <p class="muted small" style="margin:10px 0 0">Foto dan video dihapus otomatis {{ \App\Models\QrNatalSetting::retentionDays() }} hari setelah diunggah. Ketuk untuk memperbesar dan mengunduh.</p>
 
   @if($mode === 'terbaru')
     @if($uploads->isEmpty())
